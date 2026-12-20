@@ -41,7 +41,10 @@ export const useGame = create<Store>((set, get) => ({
   newGame: (o) => {
     const p = loadPrefs();
     const opts: NewGameOptions = { name: o.name ?? p.name, avatar: o.avatar ?? p.avatar, archetype: o.archetype ?? p.archetype, difficulty: o.difficulty ?? p.difficulty, mode: o.mode ?? p.mode, seed: o.seed };
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ name: opts.name, avatar: opts.avatar, archetype: opts.archetype, difficulty: opts.difficulty, mode: opts.mode })); } catch { /* ignore */ }
+    // the demo is a fixed, repeatable walkthrough: same style and difficulty every time
+    if (opts.mode === 'demo') { opts.archetype = 'growth'; opts.difficulty = 'professional'; }
+    // the demo never overwrites what the player chose for a real game
+    if (opts.mode !== 'demo') { try { localStorage.setItem(PREFS_KEY, JSON.stringify({ name: opts.name, avatar: opts.avatar, archetype: opts.archetype, difficulty: opts.difficulty, mode: opts.mode })); } catch { /* ignore */ } }
     const g = createGame(opts);
     saveGame('auto', g);
     set({ game: g, screen: 'game', drawer: null, companyId: null, financials: false, slotTick: get().slotTick + 1 });

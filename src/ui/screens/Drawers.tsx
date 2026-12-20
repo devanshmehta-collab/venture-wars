@@ -248,7 +248,7 @@ function MenuPane() {
       {g && (
         <section className="space-y-3">
           <div className="eyebrow">This game</div>
-          <div className="text-[12px] text-slate">{g.player.name} · {g.mode === 'season' ? 'Season' : 'Extended career'} · {g.difficulty} · pitch {Math.min(g.pitchNo + 1, totalPitches(g))}/{totalPitches(g)} · seed <span className="mono">{g.seed}</span></div>
+          <div className="text-[12px] text-slate">{g.player.name} · {g.mode === 'season' ? 'Season' : g.mode === 'demo' ? 'Guided demo' : 'Extended career'} · {g.difficulty} · pitch {Math.min(g.pitchNo + 1, totalPitches(g))}/{totalPitches(g)} · seed <span className="mono">{g.seed}</span></div>
           {!confirm ? <button className="btn btn-danger w-full" onClick={() => setConfirm(true)}>Restart…</button> : (
             <div className="p-3 bg-loss/10 space-y-2"><div className="text-sm">Abandon this game and start a new one? Your last autosave will be replaced.</div><div className="flex gap-2"><button className="btn btn-sm btn-danger" onClick={() => { setConfirm(false); setDrawer(null); newGame({ name: g.player.name, avatar: g.player.avatar, archetype: g.archetype, difficulty: g.difficulty, mode: g.mode }); }}>Yes, restart</button><button className="btn btn-sm" onClick={() => setConfirm(false)}>Cancel</button></div></div>
           )}

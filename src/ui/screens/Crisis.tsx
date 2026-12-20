@@ -28,10 +28,10 @@ export function Crisis() {
     const r = act((s) => resolveEvent(s, p.id, idx));
     if (r.ok) { const last = useGame.getState().game!.season.last; if (last) setResolution(last); sfx.click(); }
   };
-  const round = g.season.mode === 'season' && g.year >= 4;
+  const round = g.season.mode !== 'career' && g.year >= 4;
   const ODDS = { good: ['Good odds', 'chip-em'], even: ['Coin flip', 'chip-gold'], long: ['Long shot', 'chip-loss'] } as const;
   return (
-    <div className="relative min-h-[calc(100vh-56px)] grain">
+    <div className="relative min-h-[calc(100vh-56px-var(--demo-h,0px))] grain">
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 0%, #d0605a1f 0%, transparent 70%)' }} />
       <div className="absolute inset-0 vignette pointer-events-none" />
       <div className="relative max-w-[1100px] mx-auto px-5 py-8">

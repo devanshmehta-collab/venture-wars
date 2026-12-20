@@ -6,7 +6,7 @@ import { ARCHETYPES, RIVALS, AVATARS } from '../../engine/data/investors';
 import { latestSave, listLegacy, importLegacy, type Slot } from '../../engine/save';
 import { fmtMoney } from '../../engine/finance';
 import type { ArchetypeId, Difficulty } from '../../engine/types';
-import { ChevronDown, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, GraduationCap, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { sfx } from '../audio';
 
 const DIFFS: { id: Difficulty; label: string; blurb: string }[] = [
@@ -29,6 +29,7 @@ export function Landing() {
   const resumable = save && save.phase !== 'ended';
   const legacy = listLegacy();
   const play = () => newGame({ name: name.trim() || 'You', avatar, archetype: arch, difficulty: diff, mode, seed: seed.trim() ? parseInt(seed, 10) >>> 0 : undefined });
+  const playDemo = () => newGame({ name: name.trim() || 'You', avatar, mode: 'demo' });
   return (
     <div className="relative min-h-screen overflow-hidden grain">
       <div className="absolute inset-0 spot" />
@@ -49,7 +50,16 @@ export function Landing() {
         </motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.8 }} className="text-slate text-lg mt-6 tracking-wide">Who will build the biggest fortune?</motion.p>
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.95 }} className="mt-10 flex flex-col items-center gap-4">
-          <button onClick={() => { sfx.click(); play(); }} className="btn btn-gold !text-lg !px-14 !py-4 tracking-[.18em] pulse-ring" autoFocus><Play size={18} fill="currentColor" /> PLAY</button>
+          <div className="flex flex-col sm:flex-row items-stretch gap-4 w-full sm:w-auto">
+            <button onClick={() => { sfx.click(); play(); }} className="btn btn-gold !text-lg !px-12 !py-4 tracking-[.18em] pulse-ring flex-col !gap-1" autoFocus>
+              <span className="flex items-center gap-2"><Play size={18} fill="currentColor" /> PLAY</span>
+              <span className="text-[11px] tracking-[.08em] font-normal opacity-80 normal-case">Full season · 12 pitches · 15-20 min</span>
+            </button>
+            <button onClick={() => { sfx.click(); playDemo(); }} className="btn !text-lg !px-10 !py-4 tracking-[.14em] flex-col !gap-1" aria-label="Start the guided demo">
+              <span className="flex items-center gap-2"><GraduationCap size={18} /> GUIDED DEMO</span>
+              <span className="text-[11px] tracking-[.08em] font-normal opacity-70 normal-case">Short and simple · 4 pitches · about 6 min</span>
+            </button>
+          </div>
           <div className="flex items-center gap-5 text-[13px] text-slate">
             {resumable && <button className="hover:text-ivory cursor-pointer flex items-center gap-1.5" onClick={() => loadSlot('auto')}><RotateCcw size={13} /> Resume · {save.phase === 'room' || save.phase === 'deal' ? `pitch ${Math.min(save.pitch + 1, save.total)}` : `after pitch ${save.pitch}`}/{save.total} · {fmtMoney(save.netWorth)}</button>}
             <button className="hover:text-ivory cursor-pointer flex items-center gap-1" onClick={() => setOpen(!open)}>Customise <ChevronDown size={13} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} /></button>

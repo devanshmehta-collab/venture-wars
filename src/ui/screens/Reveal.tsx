@@ -26,7 +26,7 @@ export function RevealScreen() {
   const go = () => { sfx.whoosh(); setI((x) => x + 1); };
   const me = seq.standings.find((s) => s.id === PLAYER)!;
   return (
-    <div className="relative min-h-[calc(100vh-56px)] grain flex flex-col">
+    <div className="relative min-h-[calc(100vh-56px-var(--demo-h,0px))] grain flex flex-col">
       <div className="absolute inset-0 spot opacity-80 pointer-events-none" />
       <div className="absolute inset-0 vignette pointer-events-none" />
       <div className="relative max-w-[1180px] w-full mx-auto px-5 py-8 flex-1 flex flex-col">

@@ -36,3 +36,19 @@ oracle (knows hidden outcomes) median 2.2×, smart bot 1.1×, naive pay-the-ask 
 - Early reveals can show large paper gains: asks are anchored to a neutral market, valuations to the live one.
 - Mobile layout works but was only spot-checked; desktop is the target.
 - No Playwright suite; the UI was verified by hand in a browser (see below).
+
+## Guided demo
+
+The title screen offers two entries: **PLAY** (the full 12-pitch season) and **GUIDED DEMO** (about six minutes, four pitches). The demo is a fixed, repeatable walkthrough: a hand-picked lineup (`DEMO_LINEUP` in `src/engine/game.ts`), a fixed seed (`DEMO_SEED`), Professional difficulty and the Growth archetype, so the story is the same every time.
+
+| Act | Founder | What it teaches |
+| --- | --- | --- |
+| 1 | Glowvedic (honest, fairly priced) | Pitch and valuation, due diligence, rival bidding, negotiation |
+| 1 | VaultMint (smooth, overpriced) | Spotting a trap and walking away |
+| reveal | two-year jump | Cinematic outcomes, dodged bullets |
+| 2 | Kinetiq Robotics (tiny revenue, huge growth) | Hidden gems, price versus potential |
+| crisis | 1-2 portfolio decisions | Trade-offs with visible odds |
+| 3 | FuelUp (desperate founder) | Leverage versus reputation |
+| end | year-10 reveal and ranking | Scoring |
+
+A tip bar under the top bar explains each moment. Its text is a pure function of the game state (`src/engine/demo.ts`), so refreshing mid-demo keeps it in step, and a chip row shows which ideas have been covered. The demo never overwrites the player's saved preferences, and "Play the full game" at the end starts a normal season. Demo saves use the same save slots and are labelled "Guided demo".

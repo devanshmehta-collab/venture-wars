@@ -42,7 +42,21 @@ function say(room: Room, who: string, text: string, tone: ChatMsg['tone'] = 'neu
 const pctStr = (e: number) => `${(e * 100).toFixed(2).replace(/\.?0+$/, '')}%`;
 
 /* ------------------------------------------------------------------ season design */
+/** The guided demo: four hand-picked founders, each chosen to show one nuance of the game. */
+export const DEMO_LINEUP = ['glowvedic', 'vaultmint', 'kinetiq', 'fuelup'];
+export const DEMO_SEED = 386;
+
 export function buildPlan(mode: Mode): Segment[] {
+  if (mode === 'demo') {
+    return [
+      { kind: 'pitches', n: 2, round: 'opening', title: 'Demo · Act One', blurb: 'Two founders. One honest, one not.' },
+      { kind: 'advance', years: 2, reveal: 'first', crisis: false, title: 'The First Reveal' },
+      { kind: 'pitches', n: 1, round: 'competition', title: 'Demo · Act Two', blurb: 'Looks small. Is it?' },
+      { kind: 'advance', years: 3, reveal: 'mid', crisis: true, title: 'The Crisis Round' },
+      { kind: 'pitches', n: 1, round: 'final', title: 'Demo · Act Three', blurb: 'A founder who needs you more than you need them.' },
+      { kind: 'advance', years: 5, reveal: 'grand', crisis: false, title: 'The Grand Reveal' },
+    ];
+  }
   if (mode === 'season') {
     return [
       { kind: 'pitches', n: 4, round: 'opening', title: 'Round One · The Opening Round', blurb: 'Four founders. Four sharks. Ten crore.' },
@@ -97,13 +111,13 @@ export function pickSeason(seed: number): string[] {
 
 /* ------------------------------------------------------------------ setup */
 export function createGame(o: NewGameOptions): GameState {
-  const seed = (o.seed ?? Math.floor(Math.random() * 2 ** 31)) >>> 0;
+  const seed = (o.seed ?? (o.mode === 'demo' ? DEMO_SEED : Math.floor(Math.random() * 2 ** 31))) >>> 0;
   const mode: Mode = o.mode ?? 'season';
   const arch = ARCHETYPES[o.archetype];
   const mk = (id: string, name: string, rep: number): Investor => ({ id, name, cash: START_CASH, reputation: rep, positions: {}, deployedTotal: 0, deals: 0, wins: 0 });
   const investors: Record<string, Investor> = { [PLAYER]: mk(PLAYER, o.name || 'You', arch.repStart) };
   for (const r of RIVALS) investors[r.id] = mk(r.id, r.name, r.reputation);
-  const schedule = mode === 'season' ? pickSeason(seed) : derive(seed, 'schedule').shuffle(STARTUPS.map((x) => x.id)).slice(0, GAME_YEARS * 3);
+  const schedule = mode === 'demo' ? [...DEMO_LINEUP] : mode === 'season' ? pickSeason(seed) : derive(seed, 'schedule').shuffle(STARTUPS.map((x) => x.id)).slice(0, GAME_YEARS * 3);
   const market = initMarket(derive(seed, 'market', 1), 1);
   const plan = buildPlan(mode);
   const s: GameState = {
@@ -943,7 +957,7 @@ function runNextYear(s: GameState): Res {
   const seg = s.season.plan[adv.seg];
   const crisis = seg.kind === 'advance' && seg.crisis && adv.left === 1;
   s.decisionCap = s.mode === 'career' ? 4 : crisis ? CRISIS_CAP : 0;
-  s.forceCrisis = s.mode === 'season' && crisis;
+  s.forceCrisis = s.mode !== 'career' && crisis;
   s.advisoryUsed = 0;
   return endYear(s);
 }

@@ -116,14 +116,14 @@ export function RoomScreen() {
   const speaker = shown[lastIdx]?.who;
   const insights = shown.filter((m) => m.kind === 'insight');
   const fExpr = exprFor(shown, 'founder', room.step === 'intro' ? voice.entry : 'neutral');
-  const hint = settings.hints && room.no === 1 && !hintDone[room.step];
+  const hint = settings.hints && room.no === 1 && g.mode !== 'demo' && !hintDone[room.step];
   const compact = room.step === 'decide' || room.step === 'compete';
 
   return (
-    <div className="relative min-h-[calc(100vh-56px)] grain" onClick={() => dlg.busy && dlg.skip()}>
+    <div className="relative min-h-[calc(100vh-56px-var(--demo-h,0px))] grain" onClick={() => dlg.busy && dlg.skip()}>
       <div className="absolute inset-0 spot opacity-90 pointer-events-none" />
       <div className="absolute inset-0 vignette pointer-events-none" />
-      <div className="relative max-w-[1380px] mx-auto px-4 md:px-6 py-3 flex flex-col gap-3 min-h-[calc(100vh-56px)]">
+      <div className="relative max-w-[1380px] mx-auto px-4 md:px-6 py-3 flex flex-col gap-3 min-h-[calc(100vh-56px-var(--demo-h,0px))]">
         <Sharks shown={shown} room={room} speaker={speaker} />
         <section className={`grid ${compact ? 'lg:grid-cols-[190px_1fr]' : 'lg:grid-cols-[270px_1fr]'} gap-4 flex-1 transition-[grid-template-columns] duration-500`}>
           {/* ------------------------------------------------ founder */}
@@ -638,7 +638,7 @@ function Banner() {
       {banner && g && (
         <motion.div key="banner" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} onClick={() => act((s) => dismissBanner(s))} className="fixed inset-0 z-50 flex items-center justify-center bg-navy/90 cursor-pointer text-center p-6">
           <div>
-            <motion.div initial={{ opacity: 0, letterSpacing: '0.1em' }} animate={{ opacity: 1, letterSpacing: '0.45em' }} transition={{ duration: 1.2 }} className="eyebrow gold">{g.season.mode === 'season' ? `${Math.min(g.pitchNo + 1, totalPitches(g))} of ${totalPitches(g)}` : `Pitch ${g.pitchNo + 1} of ${totalPitches(g)}`}</motion.div>
+            <motion.div initial={{ opacity: 0, letterSpacing: '0.1em' }} animate={{ opacity: 1, letterSpacing: '0.45em' }} transition={{ duration: 1.2 }} className="eyebrow gold">{g.season.mode !== 'career' ? `${Math.min(g.pitchNo + 1, totalPitches(g))} of ${totalPitches(g)}` : `Pitch ${g.pitchNo + 1} of ${totalPitches(g)}`}</motion.div>
             <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8 }} className="serif text-[clamp(2rem,5vw,4rem)] mt-4">{banner}</motion.h2>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="text-slate mt-4 text-lg">{round?.blurb}</motion.p>
           </div>

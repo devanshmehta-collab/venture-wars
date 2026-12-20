@@ -35,13 +35,15 @@ export function Finale() {
   const won = me === 1;
   const go = () => { sfx.whoosh(); setI((x) => x + 1); };
   const earned = g.achievements.map((id) => ACHIEVEMENTS.find((a) => a.id === id)!).filter(Boolean);
-  const startOver = () => newGame({ name: g.player.name, avatar: g.player.avatar, archetype: g.archetype, difficulty: g.difficulty, mode: g.mode });
+  const demo = g.mode === 'demo';
+  const startOver = () => newGame(demo ? { name: g.player.name, avatar: g.player.avatar, mode: 'season' } : { name: g.player.name, avatar: g.player.avatar, archetype: g.archetype, difficulty: g.difficulty, mode: g.mode });
   const step = i < 0 ? 'title' : i < n ? 'card' : i === n ? 'stats' : i === n + 1 ? 'ranks' : 'profile';
   const nw = sum.ranking.find((r) => r.id === PLAYER)!.netWorth;
   const nameOf = (id: string) => (id === PLAYER ? g.player.name : RIVAL_BY_ID[id].name);
   const best = sum.best && STARTUP_BY_ID[sum.best.id];
   const worst = sum.worst && sum.worst.id !== sum.best?.id ? STARTUP_BY_ID[sum.worst.id] : null;
-  const missed = sum.missed[0];
+  // only a company that ended up worth more than its ask counts as a miss; passing on a loser was right
+  const missed = sum.missed[0] && sum.missed[0].multiple >= 1.2 ? sum.missed[0] : undefined;
   const missedT = missed && STARTUP_BY_ID[missed.id];
   const top = sum.topCompany && STARTUP_BY_ID[sum.topCompany.id];
   const rival = sum.bestRival;
@@ -82,7 +84,7 @@ export function Finale() {
                       { k: 'Worst investment', v: worst ? worst.name : '—', s: sum.worst && worst ? `${sum.worst.multiple.toFixed(2)}× · ${fmtMoney(sum.worst.gain)}` : 'No losers', tone: 'neg', logo: worst },
                       { k: 'Biggest missed opportunity', v: missedT ? missedT.name : '—', s: missed ? `${missed.multiple.toFixed(1)}× on the ask · ${missed.lostToRival ? 'a shark took it' : 'you passed'}` : 'Nothing slipped by', tone: 'neg', logo: missedT },
                       { k: 'Most successful company', v: top ? top.name : '—', s: sum.topCompany ? `Worth ${fmtMoney(sum.topCompany.value)}` : '', tone: 'gold', logo: top },
-                      { k: 'Most profitable rival', v: rival ? RIVAL_BY_ID[rival.id].name : '—', s: rival ? `Net worth ${fmtMoney(rival.netWorth)}` : '', tone: 'gold', rival: rival?.id },
+                      { k: 'Most profitable rival', v: rival ? RIVAL_BY_ID[rival.id].name : '—', s: rival ? (rival.netWorth > 1000.5 ? `Net worth ${fmtMoney(rival.netWorth)}` : 'No rival made any money') : '', tone: 'gold', rival: rival?.id },
                       { k: 'Your record', v: `${sum.dealsWon} deals won`, s: `${sum.stars} ${sum.stars === 1 ? 'star' : 'stars'} (3×+) · ${sum.failed} collapsed · ${sum.negotiation.lost} lost to sharks`, tone: '' },
                     ].map((t, k) => (
                       <motion.div key={t.k} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 + k * 0.28 }} className="panel p-4 flex gap-3 items-center">
@@ -134,9 +136,23 @@ export function Finale() {
                       <div><div className="eyebrow !text-[9.5px]">Reputation</div><div className="mono text-xl">{Math.round(g.investors[PLAYER].reputation)}</div></div>
                     </div>
                     {earned.length > 0 && <div className="mt-7"><div className="eyebrow mb-2">Achievements</div><div className="flex flex-wrap gap-2">{earned.map((a) => <span key={a.id} title={a.desc} className="chip chip-gold !text-[11px]">★ {a.name}</span>)}</div></div>}
+                    {demo && (
+                      <div className="mt-7 panel p-4 text-[13px] text-slate">
+                        <div className="eyebrow gold mb-2">What the demo showed</div>
+                        <ul className="space-y-1 list-disc pl-5">
+                          <li>Pitch and valuation: every ask is money for equity, and the price implies a valuation.</li>
+                          <li>Due diligence: a few questions, real hidden facts, spin you have to see through.</li>
+                          <li>Rival sharks with their own tastes and limited cash, bidding against you.</li>
+                          <li>Negotiation: founders weigh price, reputation, perks and rival offers.</li>
+                          <li>Walking away, and learning later whether you were right.</li>
+                          <li>Time jumps driven by a seeded financial engine, with crisis decisions on the way.</li>
+                          <li>A final score built from net worth, capital efficiency, exits, reputation and impact.</li>
+                        </ul>
+                      </div>
+                    )}
                     <div className="mt-8 flex flex-wrap gap-3">
-                      <button autoFocus className="btn btn-gold !text-base !px-12 !py-4 tracking-[.14em] pulse-ring" onClick={() => { sfx.click(); startOver(); }}><RotateCcw size={17} /> PLAY AGAIN</button>
-                      <button className="btn" onClick={() => { sfx.click(); newGame({ name: g.player.name, avatar: g.player.avatar, archetype: g.archetype, difficulty: g.difficulty, mode: g.mode, seed: g.seed }); }}>Replay this seed</button>
+                      <button autoFocus className="btn btn-gold !text-base !px-12 !py-4 tracking-[.14em] pulse-ring" onClick={() => { sfx.click(); startOver(); }}><RotateCcw size={17} /> {demo ? 'PLAY THE FULL GAME' : 'PLAY AGAIN'}</button>
+                      <button className="btn" onClick={() => { sfx.click(); newGame(demo ? { name: g.player.name, avatar: g.player.avatar, mode: 'demo' } : { name: g.player.name, avatar: g.player.avatar, archetype: g.archetype, difficulty: g.difficulty, mode: g.mode, seed: g.seed }); }}>{demo ? 'Replay the demo' : 'Replay this seed'}</button>
                       <button className="btn btn-ghost" onClick={quit}>Title screen</button>
                     </div>
                   </div>

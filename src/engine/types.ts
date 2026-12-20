@@ -129,7 +129,7 @@ export type RoundKind = 'opening' | 'competition' | 'final' | 'year';
 export type Segment =
   | { kind: 'pitches'; n: number; round: RoundKind; title: string; blurb: string }
   | { kind: 'advance'; years: number; reveal: 'first' | 'mid' | 'grand' | 'annual'; crisis: boolean; title: string };
-export type Mode = 'season' | 'career';
+export type Mode = 'season' | 'career' | 'demo';
 
 export interface RevealStat { label: string; from: number; to: number; fmt: 'money' | 'x' | 'pct' | 'num' }
 export interface RevealCard {

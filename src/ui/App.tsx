@@ -12,6 +12,7 @@ import { leaderboard } from '../engine/scoring';
 import { roundOf, totalPitches } from '../engine/game';
 import { fmtMoney } from '../engine/finance';
 import { useTween } from './components/ui';
+import { DemoGuide } from './components/DemoGuide';
 import { Briefcase, Menu as MenuIcon, Newspaper, Trophy } from 'lucide-react';
 
 const NAV: { id: Exclude<Drawer, null>; label: string; icon: typeof Trophy }[] = [
@@ -28,11 +29,11 @@ function Hud() {
   if (!g) return null;
   const rank = leaderboard(g).findIndex((r) => r.id === PLAYER) + 1;
   const total = totalPitches(g);
-  const season = g.mode === 'season';
+  const season = g.mode !== 'career';
   const round = roundOf(g);
   const inPitches = g.phase === 'room' || g.phase === 'deal';
   const cur = Math.min(g.pitchNo + (inPitches ? 1 : 0), total);
-  const groups = season ? [4, 4, 4] : null;
+  const groups = g.mode === 'demo' ? [2, 1, 1] : season ? [4, 4, 4] : null;
   let idx = 0;
   return (
     <header className="sticky top-0 z-30 backdrop-blur-xl bg-navy/85 border-b hair">
@@ -88,6 +89,7 @@ export function App() {
   return (
     <div className="min-h-full">
       {inGame && game!.phase !== 'ended' && <Hud />}
+      {inGame && <DemoGuide />}
       <AnimatePresence mode="wait">
         <motion.main key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>{body}</motion.main>
       </AnimatePresence>
