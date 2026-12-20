@@ -561,21 +561,30 @@ function FinancialsDrawer() {
 
 /* ------------------------------------------------------------------ result of the pitch */
 function Outcome() {
-  const { game: g, act } = useGame();
-  const room = g!.room!;
+  const { act } = useGame();
+  // Freeze everything on first render: while this overlay animates out, the game has already
+  // moved on to the next pitch (room.result is gone), so reading live state would crash.
+  const [snap] = useState(() => {
+    const g = useGame.getState().game!;
+    const room = g.room!;
+    const seg = currentSegment(g);
+    return {
+      room,
+      res: room.result!,
+      lastInRound: seg?.kind === 'pitches' && g.season.inSeg + 1 >= seg.n,
+      cashNow: g.investors[PLAYER].cash,
+      ask: g.companies[room.startupId].ask,
+    };
+  });
+  const { room, res, lastInRound, cashNow, ask } = snap;
   const t = STARTUP_BY_ID[room.startupId];
-  const res = room.result!;
-  const seg = currentSegment(g!);
-  const lastInRound = seg?.kind === 'pitches' && g!.season.inSeg + 1 >= seg.n;
   const deal = res.deal;
   const mine = deal?.investors.find((i) => i.id === PLAYER);
   const rivalWin = deal?.investors.find((i) => i.id !== PLAYER && i.id !== 'outside');
-  const cashNow = g!.investors[PLAYER].cash;
   const line = [...room.chat].reverse().find((m) => (m.kind === 'result') && (res.winner === 'player' ? m.who !== 'founder' : true));
   const won = res.winner === 'player';
   useEffect(() => { if (won) { const id = setTimeout(() => sfx.cash(), 700); return () => clearTimeout(id); } }, [won]);
   const post = deal?.post ?? 0;
-  const ask = g!.companies[room.startupId].ask;
   const delta = mine && deal ? 1 - post / (ask.amount / ask.equity) : 0;
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
